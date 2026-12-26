@@ -2,7 +2,7 @@
 
 # Zhengtao Liang — Portfolio & Resume
 
-BIT M.S. student · Paper accepted at KSEM (CCF-C) · agent collaboration, agent safety, and multimodal large language model safety research.
+AI researcher and open-source developer · Paper accepted at KSEM (CCF-C) · agent collaboration, agent safety, and multimodal large language model safety research.
 
 [Portfolio](https://serennity007.github.io/Serennity007-portfolio/) · [中文简历](https://serennity007.github.io/Serennity007-portfolio/resume.html) · [English Resume](https://serennity007.github.io/Serennity007-portfolio/resume-en.html)
 
@@ -22,4 +22,4 @@ Publication wording follows the owner’s instructions: venue and count only; no
 
 Language scope: this repository has English and Chinese guides and separate English/Chinese resume pages. It is a static website, not a desktop Release. Some homepage branding and project content remain Chinese.
 
-The [six focus projects](https://serennity007.github.io/Serennity007-portfolio/#featured-projects) share a public manifest with the profile and catalog. See [content synchronization](docs/featured-projects.md). Existing PDF resumes remain archived snapshots; HTML project counts were refreshed against the source and dated validation record.
+The [six focus projects](https://serennity007.github.io/Serennity007-portfolio/#featured-projects) share a public manifest with the profile and catalog. See [content synchronization](docs/featured-projects.md). The Chinese and English PDF resumes were regenerated from the updated HTML on 2026-12-26; project counts remain tied to their dated validation records.

@@ -20,10 +20,10 @@ Only the `featured-projects:start` / `featured-projects:end` block is generated 
 
 ## Verification scope · 2026-10-30
 
-- Six first-run paths were exercised locally with synthetic inputs. XSS scanned two fixture files into an HTML report. Quant ran the consensus/cost demo; futures generated the bilingual ferrous desk; paper passed extraction/build/QA; PPT checked scan/size/source preservation without Office; Agent Trace parsed the public fixture without personal logs.
+- Six first-run paths were exercised locally with synthetic inputs. XSS scanned two fixture files into an HTML report. Quant ran the consensus/cost demo; futures generated the bilingual ferrous desk; paper passed extraction/build/QA; Agent Trace parsed the public fixture without personal logs. The sixth card now points to the awesome-agent-memory and awesome-agent-evals collections, verified with their catalog and unit tests.
 - Existing frontend motion/workbench/opening checks remain applicable. Check the focus area at a narrow mobile viewport and a two-column desktop viewport, including link focus and overflow.
 - Counts in HTML resumes, the terminal variant and quant detail page were refreshed to 31 original Skills / 33 scripts and the source project's dated 60-test record. This does not claim 60 tests were rerun in this website update.
-- Existing downloadable PDF resumes were not regenerated. The homepage labels them as archived snapshots; the current six-project entrypoints are the maintained source for project scope.
+- The Chinese and English downloadable PDF resumes were regenerated from the updated `resume.html` and `resume-en.html` on 2026-12-26. The current six-project entrypoints are the maintained source for project scope.
 - The archived four-project workbench intentionally retains pinned source commits and their historical dates. Its calculation demo and coverage do not represent every newer source feature.
 
 No real paper translation, Office rendering, live-market research, npm publication or desktop-binary rebuild is claimed by this website update.

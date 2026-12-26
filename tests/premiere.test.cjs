@@ -76,7 +76,8 @@ test('a watchdog releases the page even if animation completion never arrives', 
 test('the personal introduction retains the supplied identity, research and achievement facts', () => {
   const f = fixture();
   const visibleText = f.overlay.innerHTML.replace(/<[^>]*>/g, '');
-  for (const fact of ['梁正涛', '北京理工大学', '智能体协作研究', '智能体安全', '多模态大模型安全研究', 'CCF-C 已中稿', '贵州大学专业第一（1/69）', '华为 ICT 国家一等奖', 'GhostTrack', 'XSS Audit Desktop']) assert.ok(visibleText.includes(fact), fact);
+  for (const fact of ['梁正涛', 'AI 研究者与开源开发者', '智能体协作', '智能体安全', '多模态大模型安全研究', 'CCF-C 已中稿', '60+ 开源项目', '华为 ICT 国家一等奖', 'GhostTrack', 'XSS Audit Desktop']) assert.ok(visibleText.includes(fact), fact);
+  assert.ok(!/北京理工|北理工|BIT|硕士|研究生|1\/69|GPA|beiligong/.test(visibleText));
   assert.ok(!/PPT|法律 AI|全球.*三等奖|1 篇/.test(visibleText));
 });
 test('an existing visitor can see the new introduction without clearing old session data', () => {
