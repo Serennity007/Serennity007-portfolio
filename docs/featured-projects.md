@@ -20,7 +20,7 @@ Only the `featured-projects:start` / `featured-projects:end` block is generated 
 
 ## Verification scope · 2026-10-30
 
-- Six first-run paths were exercised locally with synthetic inputs. XSS scanned two fixture files into an HTML report. Quant ran the consensus/cost demo; futures generated the bilingual ferrous desk; paper passed extraction/build/QA; Agent Trace parsed the public fixture without personal logs. The sixth card now points to the eleven-list AI Builder collection (345 entries); each list passes its catalog checks, 9 unit tests, and a live URL check.
+- Six first-run paths were exercised locally with synthetic inputs. XSS scanned two fixture files into an HTML report. Quant ran the consensus/cost demo; futures generated the bilingual ferrous desk; paper passed extraction/build/QA; Agent Trace parsed the public fixture without personal logs. The sixth card now points to the thirteen-list AI Builder collection (400 entries); each list passes its catalog checks, 9 unit tests, and a live URL check.
 - Existing frontend motion/workbench/opening checks remain applicable. Check the focus area at a narrow mobile viewport and a two-column desktop viewport, including link focus and overflow.
 - Counts in HTML resumes, the terminal variant and quant detail page were refreshed to 31 original Skills / 33 scripts and the source project's dated 60-test record. This does not claim 60 tests were rerun in this website update.
 - The Chinese and English downloadable PDF resumes were regenerated from the updated `resume.html` and `resume-en.html` on 2026-12-26. The current six-project entrypoints are the maintained source for project scope.
