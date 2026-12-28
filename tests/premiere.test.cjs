@@ -73,15 +73,16 @@ test('a watchdog releases the page even if animation completion never arrives', 
   [...f.timers.values()][0]();
   assert.equal(f.overlay, null); assert.equal(f.timers.size, 0);
 });
-test('the personal introduction retains the supplied identity, research and achievement facts', () => {
+test('the personal introduction retains the supplied research, current projects and achievement facts', () => {
   const f = fixture();
   const visibleText = f.overlay.innerHTML.replace(/<[^>]*>/g, '');
-  for (const fact of ['梁正涛', 'AI 研究者与开源开发者', '智能体协作', '智能体安全', '多模态大模型安全研究', 'CCF-C 已中稿', '60+ 开源项目', '华为 ICT 国家一等奖', 'GhostTrack', 'XSS Audit Desktop']) assert.ok(visibleText.includes(fact), fact);
+  for (const fact of ['梁正涛', '智能体协作', '智能体安全', '多模态大模型安全', 'CCF-C 已中稿', '13 个双语 AI 合集', '华为 ICT 国家一等奖', 'MurmurBay', 'XSS Audit Desktop']) assert.ok(visibleText.includes(fact), fact);
   assert.ok(!/北京理工|北理工|BIT|硕士|研究生|1\/69|GPA|beiligong/.test(visibleText));
+  assert.ok(!/AI 研究者|开源开发者|AI PhD|985|60\+ 开源项目|GhostTrack/.test(visibleText));
   assert.ok(!/PPT|法律 AI|全球.*三等奖|1 篇/.test(visibleText));
 });
 test('an existing visitor can see the new introduction without clearing old session data', () => {
-  const f = fixture({ oldSeen: true }); assert.ok(f.overlay); assert.equal(f.storageKeys[0], 'zt-opening-v2');
+  const f = fixture({ oldSeen: true }); assert.ok(f.overlay); assert.equal(f.storageKeys[0], 'zt-opening-v3');
 });
 test('missing or broken animation dependency leaves the page usable', () => {
   for (const options of [{ noGsap: true }, { throwGsap: true }]) {

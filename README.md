@@ -2,11 +2,11 @@
 
 # Zhengtao Liang — Portfolio & Resume
 
-AI researcher and open-source developer · Paper accepted at KSEM (CCF-C) · agent collaboration, agent safety, and multimodal large language model safety research.
+Agent collaboration, agent safety and multimodal LLM safety — turning research questions into tools people can run. Paper accepted at KSEM (CCF-C). Current flagship: MurmurBay v0.2.0, a zero-dependency multi-agent social simulator.
 
 [Portfolio](https://serennity007.github.io/Serennity007-portfolio/) · [中文简历](https://serennity007.github.io/Serennity007-portfolio/resume.html) · [English Resume](https://serennity007.github.io/Serennity007-portfolio/resume-en.html)
 
-Selected projects cover quant AI Skills, IP/domain research, static source-code scanning, agent CLI tools and financial RSS tooling. Each entry links to its public source.
+Selected projects cover quant AI Skills, MurmurBay, IP/domain research, static source-code scanning, agent CLI tools and financial RSS tooling. The homepage now leads with the work itself and omits personal identity and degree labels; the terminal view and formal CV pages keep their existing history entries.
 
 Serve this folder locally with `python -m http.server 8080`. Static HTML/CSS/JavaScript; no build step. The main branch deploys through `.github/workflows/deploy.yml` to GitHub Pages.
 

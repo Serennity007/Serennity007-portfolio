@@ -2,11 +2,11 @@
 
 # 梁正涛 — 作品集与简历
 
-AI 研究者与开源开发者 · KSEM（CCF-C）会议论文已中稿 · 智能体协作研究、智能体安全、多模态大模型安全研究。
+关注智能体协作、智能体安全与多模态大模型安全，把研究问题做成能直接跑起来的工具 · KSEM（CCF-C）会议论文已中稿 · 当前作品：MurmurBay v0.2.0。
 
 [在线作品集](https://serennity007.github.io/Serennity007-portfolio/) · [中文简历](https://serennity007.github.io/Serennity007-portfolio/resume.html) · [English Resume](https://serennity007.github.io/Serennity007-portfolio/resume-en.html)
 
-代表项目涵盖量化 AI Skills、IP/域名查询、源码静态扫描、Agent CLI 与财经阅读工具，每项均附公开源码链接。
+代表项目涵盖量化 AI Skills、MurmurBay、IP/域名查询、源码静态扫描、Agent CLI 与财经阅读工具，每项均附公开源码链接。主页直接呈现研究与作品，不写个人身份或学历头衔；终端页与正式简历保留既有经历条目。
 
 本地运行：`python -m http.server 8080`。纯 HTML/CSS/JavaScript，无需构建。推送 main 后通过 `.github/workflows/deploy.yml` 部署至 GitHub Pages。
 
