@@ -2,13 +2,18 @@
 
 # 梁正涛 — 作品集与简历
 
-关注智能体协作、智能体安全与多模态大模型安全，把研究问题做成能直接跑起来的工具 · KSEM（CCF-C）会议论文已中稿 · 当前作品：MurmurBay v0.2.0。
+在浏览器里运行多智能体模拟，或检查编程智能体的用量、费用与工具调用。
 
 [在线作品集](https://serennity007.github.io/Serennity007-portfolio/) · [中文简历](https://serennity007.github.io/Serennity007-portfolio/resume.html) · [English Resume](https://serennity007.github.io/Serennity007-portfolio/resume-en.html)
 
-代表项目涵盖量化 AI Skills、MurmurBay、IP/域名查询、源码静态扫描、Agent CLI 与财经阅读工具，每项均附公开源码链接。主页直接呈现研究与作品，不写个人身份或学历头衔；终端页与正式简历保留既有经历条目。
+## 直接体验
 
-本地运行：`python -m http.server 8080`。纯 HTML/CSS/JavaScript，无需构建。推送 main 后通过 `.github/workflows/deploy.yml` 部署至 GitHub Pages。
+- [Agent Trace](https://serennity007.github.io/Serennity007-portfolio/agent-trace.html) · 用六个合成会话比较四种工具的 Token 用量和估算费用。切换到 OpenCode，找出一次调用失败。支持中英文与离线下载。
+- [MurmurBay](https://serennity007.github.io/murmurbay/) · 让 12 位居民回应同一条消息。固定种子，改变一个干预条件，再对比结果。
+
+## 本地运行
+
+在项目根目录执行 `python -m http.server 8080`。纯 HTML/CSS/JavaScript，无需构建。推送 main 后通过 `.github/workflows/deploy.yml` 部署至 GitHub Pages。
 
 主页与交互简历共用流动光场、旋转线框、鼠标跟随、阻尼光标、卡片倾斜和动效开关；窄桌面窗口也支持鼠标跟随，触屏隐藏鼠标光标，系统减少动画设置使用静态排版。详见[动效说明与检查方法](docs/motion.md)，运行 `node --test tests/motion.test.cjs` 可检查控制器逻辑。
 

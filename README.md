@@ -2,11 +2,16 @@
 
 # Zhengtao Liang — Portfolio & Resume
 
-Agent collaboration, agent safety and multimodal LLM safety — turning research questions into tools people can run. Paper accepted at KSEM (CCF-C). Current flagship: MurmurBay v0.2.0, a zero-dependency multi-agent social simulator.
+Explore multi-agent simulations and tools for inspecting how coding agents work.
 
 [Portfolio](https://serennity007.github.io/Serennity007-portfolio/) · [中文简历](https://serennity007.github.io/Serennity007-portfolio/resume.html) · [English Resume](https://serennity007.github.io/Serennity007-portfolio/resume-en.html)
 
-Selected projects cover quant AI Skills, MurmurBay, IP/domain research, static source-code scanning, agent CLI tools and financial RSS tooling. The homepage now leads with the work itself and omits personal identity and degree labels; the terminal view and formal CV pages keep their existing history entries.
+## Try two projects
+
+- [Agent Trace](https://serennity007.github.io/Serennity007-portfolio/agent-trace.html) · Compare four coding agents across six synthetic sessions. Switch to OpenCode to find a failed call. The bilingual report also works offline.
+- [MurmurBay](https://serennity007.github.io/murmurbay/) · Watch 12 residents respond to one message. Keep the seed fixed and change one intervention to compare outcomes.
+
+## Run locally
 
 Serve this folder locally with `python -m http.server 8080`. Static HTML/CSS/JavaScript; no build step. The main branch deploys through `.github/workflows/deploy.yml` to GitHub Pages.
 

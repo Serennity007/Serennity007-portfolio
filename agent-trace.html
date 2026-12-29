@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Trace · Interactive sample / 交互样例</title>
+<style>* {box-sizing:border-box}
+:root {color-scheme:light;--ink:#172922;--hint:#596b62;--rule:#d9e2dc;--green:#12654f;--base:#f2f5f1}
+body {margin:0;color:var(--ink);background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main {max-width:1000px;padding:0 28px 36px;margin:auto}
+header,.wordmark,header label,.views,.stack,.bar-row {display:flex;align-items:center}
+header {justify-content:space-between;border-bottom:1px solid var(--rule);padding:22px 0}
+.wordmark {gap:11px;font:700 19px/1.1 ui-monospace,Consolas,monospace;letter-spacing:-1px}
+.wordmark i {display:inline-block;width:5px;height:23px;margin:0 11px;background:var(--green);border-radius:3px;box-shadow:-8px 5px #66ae84,8px -5px #66ae84;transform:skew(-18deg)}
+h1 {font-size:clamp(32px,5.2vw,52px);line-height:1.12;letter-spacing:-.045em;margin:30px 0 22px}
+h2 {font-size:19px;line-height:1.35;margin:0 0 17px;letter-spacing:-.025em}
+[lang="zh-CN"] {letter-spacing:normal}
+.toggle,.choice {position:absolute;opacity:0;width:1px;height:1px}
+label {cursor:pointer;user-select:none;border-radius:30px;border:1px solid #cbd8d0;color:#375447;background:#fff;font-size:14px;font-weight:600;padding:8px 16px}
+label:hover {border-color:var(--green)}
+.choice:focus-visible+label,.toggle:focus-visible+header label {outline:3px solid #2d6e9b;outline-offset:3px}
+.choice:checked+label {color:#fff;background:var(--ink);border-color:var(--ink)}
+#language:not(:checked)~* [lang="zh-CN"],#language:checked~* [lang="en"] {display:none}
+.views {flex-wrap:wrap;gap:7px}
+.panel {display:none;width:100%;min-width:0}
+.metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 0;background:#123f34;color:#f8fffb;border-radius:17px;padding:24px 4px}
+.metrics>div {padding:0 20px}
+.metrics>div+div {border-left:1px solid #ffffff30}
+.metrics strong {display:block;margin:4px 0;font-size:clamp(22px,3vw,32px);letter-spacing:-.05em;overflow-wrap:anywhere;line-height:1.35}
+.metrics>div:first-child strong {color:#c9f38e}
+.caption {font-weight:500}
+.note {color:#c1d8cf;font-size:13px}
+.outcomes {display:flex;flex-wrap:wrap;gap:2px 15px;align-items:baseline;margin:9px 4px 0;font-size:13px;color:var(--hint)}
+.outcomes>span:first-child {color:var(--green);font-weight:600}
+.outcomes b {margin-left:4px}
+.sheet {border:1px solid var(--rule);border-radius:17px;background:#fff;margin-top:16px;padding:22px 26px}
+.stack,.track {background:#edf2ee;border-radius:6px;overflow:hidden}
+.split {display:grid;grid-template-columns:76px 1fr;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.split+.split {margin:7px 0 13px}
+.stack {height:14px;align-items:stretch}
+.stack i {flex-basis:0}
+.dot {display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:3px}
+.c0 {background:#177c66}.c1 {background:#7486d9}.c2 {background:#e3a245}.c3 {background:#a3ca67}
+table {border-collapse:collapse;width:100%;text-align:right}
+th,td {padding:9px 0 9px 8px;font-weight:500}
+th:first-child {text-align:left;padding-left:0}
+thead th {font-size:13px;color:var(--hint)}
+tbody tr {border-top:1px solid #e6ece8}
+tbody tr:last-child>* {padding-bottom:0}
+.bar-row {gap:14px}
+.bar-row+.bar-row {margin-top:13px}
+.bar-row strong {width:110px;font-weight:600}
+.bar-row b {width:104px;text-align:right;font-weight:600}
+.share {color:var(--hint);width:58px;text-align:right}
+.track {flex:1;height:12px}
+.fill {height:100%;background:#268068;border-radius:4px}
+footer {color:var(--hint);font-size:13px;margin-top:16px}
+@media(max-width:760px){
+  main {padding:0 14px 26px}
+  header {padding:14px 2px}
+  h1 {margin:24px 0 16px}
+  label {font-size:13px;padding:7px 12px}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0;padding:18px 0}
+  .metrics>div {padding:0 14px}
+  .metrics>div:nth-child(3) {border:0}
+  .sheet {padding:17px 14px}
+  .bar-row {gap:8px;font-size:13px}
+  .bar-row strong {width:84px}.bar-row b {width:72px}.share {width:44px}
+  table {font-size:13px} .dot {margin-right:5px;width:8px;height:8px}
+  thead th,.note {font-size:12px}
+  th,td {padding-left:4px}
+}
+@media(max-width:440px){
+  .split {grid-template-columns:62px 1fr;font-size:12px}
+  .stack {height:11px}
+  table {table-layout:fixed;font-size:12px}
+  th:first-child {width:24%}
+  th:nth-child(2) {width:23%}
+  th:nth-child(4) {width:23%}
+  thead th {font-size:11px}
+  .dot {width:6px;height:6px;margin-right:4px}
+  th,td {overflow-wrap:anywhere}
+  .bar-row {display:grid;grid-template-columns:1fr auto auto;gap:3px 10px}
+  .track {grid-column:1/-1;grid-row:2;height:8px}
+  .bar-row b,.bar-row strong,.share {width:auto}
+}
+@media(max-width:375px){
+  .sheet {padding:15px 9px}
+  main {padding-left:9px;padding-right:9px}
+  table {font-size:11px}
+}
+@media print {
+  body {background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main {padding:0}
+  header label,.choice:not(:checked)+label {display:none}
+  .sheet,.metrics {break-inside:avoid}
+  h1 {font-size:30px;margin:14px 0}
+  .metrics {grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0}
+  .metrics strong {font-size:19px}
+}
+
+#pick-0:checked ~ #view-0{display:block}#pick-1:checked ~ #view-1{display:block}#pick-2:checked ~ #view-2{display:block}#pick-3:checked ~ #view-3{display:block}#pick-4:checked ~ #view-4{display:block}
+.demo {display:flex;align-items:center;justify-content:space-between;gap:12px 24px;background:#e3eee6;color:#184336;border-radius:12px;margin:20px 0 0;padding:16px 20px;font-size:14px}
+.demo strong {display:block;margin-bottom:4px;font-size:15px}
+.demo a {flex:none;display:block;background:#12654f;color:#fff;padding:10px 15px;font-weight:600;text-decoration:none;border-radius:9px}
+.demo a:hover {background:#123f34}
+.source {display:flex;flex-wrap:wrap;gap:8px 22px;border-top:1px solid var(--rule);margin-top:18px;padding:18px 0;font-size:14px}
+.source a,details a {color:#12654f;text-underline-offset:3px;font-weight:600}
+details {font-size:14px;margin-top:18px;color:#26493d}
+summary {cursor:pointer;font-weight:600}
+details p {max-width:72ch;margin:8px 0}
+a:focus-visible,summary:focus-visible {outline:3px solid #2d6e9b;outline-offset:4px}
+@media(max-width:690px){.demo {padding:13px;display:block;margin-top:14px}.demo a {display:inline-block;margin-top:10px;padding:8px 12px}}
+@media print{.demo,.source,details{display:none}}
+</style></head>
+<body><main>
+<input class="toggle" id="language" type="checkbox" aria-label="中文 / English">
+<header><div class="wordmark"><i aria-hidden="true"></i>agent-trace</div>
+<label for="language"><span lang="en">中文</span><span lang="zh-CN">English</span></label></header>
+<aside class="demo"><div>
+<strong><span lang="en">Interactive sample · Six synthetic sessions</span><span lang="zh-CN">交互样例 · 六个合成会话</span></strong>
+<span lang="en">Compare output tokens (6.6%) with their estimated cost (40.8%). Then select OpenCode to find the failed call.</span><span lang="zh-CN">输出只占 Token 用量的 6.6%，却占估算费用的 40.8%。切换到 OpenCode，看看有几次工具调用失败。</span></div>
+<a href="agent-trace-sample.html" download="agent-trace-sample.html"><span lang="en">Download offline HTML ↓</span><span lang="zh-CN">下载离线报告 ↓</span></a></aside>
+<article>
+<h1><span lang="en">Agent usage</span><span lang="zh-CN">智能体用量</span></h1>
+<div class="views"><input type="radio" class="choice" id="pick-0" name="agent" aria-controls="view-0" checked>
+    <label id="label-0" for="pick-0"><span lang="en">All agents</span><span lang="zh-CN">全部智能体</span></label><input type="radio" class="choice" id="pick-1" name="agent" aria-controls="view-1" >
+    <label id="label-1" for="pick-1">Codex</label><input type="radio" class="choice" id="pick-2" name="agent" aria-controls="view-2" >
+    <label id="label-2" for="pick-2">Claude Code</label><input type="radio" class="choice" id="pick-3" name="agent" aria-controls="view-3" >
+    <label id="label-3" for="pick-3">Kimi Code</label><input type="radio" class="choice" id="pick-4" name="agent" aria-controls="view-4" >
+    <label id="label-4" for="pick-4">OpenCode</label><section class="panel" id="view-0" aria-labelledby="label-0">
+    <div class="metrics"><div><div class="caption"><span lang="en">Estimated cost</span><span lang="zh-CN">估算费用</span></div><strong>$2.4181</strong><div class="note">USD</div></div><div><div class="caption">Tokens</div><strong>1,233,900</strong><div class="note"><span lang="en">Includes cache</span><span lang="zh-CN">包含缓存</span></div></div><div><div class="caption"><span lang="en">Sessions</span><span lang="zh-CN">会话</span></div><strong>6</strong><div class="note">11 <span lang="en">messages</span><span lang="zh-CN">条消息</span></div></div><div><div class="caption"><span lang="en">Tool calls</span><span lang="zh-CN">工具调用</span></div><strong>15</strong><div class="note">1 <span lang="en">failed</span><span lang="zh-CN">次失败</span> · 0 <span lang="en">unresolved</span><span lang="zh-CN">次无结果</span></div></div></div>
+    <div class="outcomes"><span><span lang="en">Tool success</span><span lang="zh-CN">工具成功率</span> <b>93.3%</b></span> <span lang="en">14 of 15 known outcomes succeeded</span><span lang="zh-CN">已知结果 15 次，成功 14 次</span></div>
+    <div class="sheet"><h2><span lang="en">Token and cost breakdown</span><span lang="zh-CN">Token 与费用构成</span></h2>
+    <div class="split"><span>Tokens</span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.23723154226436502"></i><i class="c1" style="flex-grow:0.06579139314369074"></i><i class="c2" style="flex-grow:0.6742847880703461"></i><i class="c3" style="flex-grow:0.022692276521598186"></i></div></div><div class="split"><span><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.31836565898846203"></i><i class="c1" style="flex-grow:0.4081717050576899"></i><i class="c2" style="flex-grow:0.2300401141392002"></i><i class="c3" style="flex-grow:0.04342252181464786"></i></div></div>
+    <table><thead><tr><th><span lang="en">Category</span><span lang="zh-CN">类别</span></th><th>Tokens</th><th><span lang="en">Token %</span><span lang="zh-CN">用量占比</span></th>
+    <th><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></th><th><span lang="en">Cost %</span><span lang="zh-CN">费用占比</span></th></tr></thead><tbody>
+    <tr><th scope="row"><i class="dot c0" aria-hidden="true"></i><span lang="en">Uncached input</span><span lang="zh-CN">普通输入</span></th><td>292,720</td>
+    <td>23.7%</td><td>$0.7698</td>
+    <td>31.8%</td></tr>
+    <tr><th scope="row"><i class="dot c1" aria-hidden="true"></i><span lang="en">Output</span><span lang="zh-CN">输出</span></th><td>81,180</td>
+    <td>6.6%</td><td>$0.9870</td>
+    <td>40.8%</td></tr>
+    <tr><th scope="row"><i class="dot c2" aria-hidden="true"></i><span lang="en">Cache reads</span><span lang="zh-CN">缓存读取</span></th><td>832,000</td>
+    <td>67.4%</td><td>$0.5563</td>
+    <td>23.0%</td></tr>
+    <tr><th scope="row"><i class="dot c3" aria-hidden="true"></i><span lang="en">Cache writes</span><span lang="zh-CN">缓存写入</span></th><td>28,000</td>
+    <td>2.3%</td><td>$0.1050</td>
+    <td>4.3%</td></tr></tbody></table></div>
+  </section><section class="panel" id="view-1" aria-labelledby="label-1">
+    <div class="metrics"><div><div class="caption"><span lang="en">Estimated cost</span><span lang="zh-CN">估算费用</span></div><strong>$1.0565</strong><div class="note">USD</div></div><div><div class="caption">Tokens</div><strong>488,000</strong><div class="note"><span lang="en">Includes cache</span><span lang="zh-CN">包含缓存</span></div></div><div><div class="caption"><span lang="en">Sessions</span><span lang="zh-CN">会话</span></div><strong>2</strong><div class="note">4 <span lang="en">messages</span><span lang="zh-CN">条消息</span></div></div><div><div class="caption"><span lang="en">Tool calls</span><span lang="zh-CN">工具调用</span></div><strong>4</strong><div class="note">0 <span lang="en">failed</span><span lang="zh-CN">次失败</span> · 0 <span lang="en">unresolved</span><span lang="zh-CN">次无结果</span></div></div></div>
+    <div class="outcomes"><span><span lang="en">Tool success</span><span lang="zh-CN">工具成功率</span> <b>100.0%</b></span> <span lang="en">4 of 4 known outcomes succeeded</span><span lang="zh-CN">已知结果 4 次，成功 4 次</span></div>
+    <div class="sheet"><h2><span lang="en">Token and cost breakdown</span><span lang="zh-CN">Token 与费用构成</span></h2>
+    <div class="split"><span>Tokens</span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.27295081967213114"></i><i class="c1" style="flex-grow:0.06557377049180328"></i><i class="c2" style="flex-grow:0.6614754098360656"></i><i class="c3" style="flex-grow:0"></i></div></div><div class="split"><span><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.3151916706105064"></i><i class="c1" style="flex-grow:0.3028868906767629"></i><i class="c2" style="flex-grow:0.38192143871273077"></i><i class="c3" style="flex-grow:0"></i></div></div>
+    <table><thead><tr><th><span lang="en">Category</span><span lang="zh-CN">类别</span></th><th>Tokens</th><th><span lang="en">Token %</span><span lang="zh-CN">用量占比</span></th>
+    <th><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></th><th><span lang="en">Cost %</span><span lang="zh-CN">费用占比</span></th></tr></thead><tbody>
+    <tr><th scope="row"><i class="dot c0" aria-hidden="true"></i><span lang="en">Uncached input</span><span lang="zh-CN">普通输入</span></th><td>133,200</td>
+    <td>27.3%</td><td>$0.3330</td>
+    <td>31.5%</td></tr>
+    <tr><th scope="row"><i class="dot c1" aria-hidden="true"></i><span lang="en">Output</span><span lang="zh-CN">输出</span></th><td>32,000</td>
+    <td>6.6%</td><td>$0.3200</td>
+    <td>30.3%</td></tr>
+    <tr><th scope="row"><i class="dot c2" aria-hidden="true"></i><span lang="en">Cache reads</span><span lang="zh-CN">缓存读取</span></th><td>322,800</td>
+    <td>66.1%</td><td>$0.4035</td>
+    <td>38.2%</td></tr>
+    <tr><th scope="row"><i class="dot c3" aria-hidden="true"></i><span lang="en">Cache writes</span><span lang="zh-CN">缓存写入</span></th><td>0</td>
+    <td>0.0%</td><td>$0.00</td>
+    <td>0.0%</td></tr></tbody></table></div>
+  </section><section class="panel" id="view-2" aria-labelledby="label-2">
+    <div class="metrics"><div><div class="caption"><span lang="en">Estimated cost</span><span lang="zh-CN">估算费用</span></div><strong>$0.7433</strong><div class="note">USD</div></div><div><div class="caption">Tokens</div><strong>361,440</strong><div class="note"><span lang="en">Includes cache</span><span lang="zh-CN">包含缓存</span></div></div><div><div class="caption"><span lang="en">Sessions</span><span lang="zh-CN">会话</span></div><strong>2</strong><div class="note">4 <span lang="en">messages</span><span lang="zh-CN">条消息</span></div></div><div><div class="caption"><span lang="en">Tool calls</span><span lang="zh-CN">工具调用</span></div><strong>5</strong><div class="note">0 <span lang="en">failed</span><span lang="zh-CN">次失败</span> · 0 <span lang="en">unresolved</span><span lang="zh-CN">次无结果</span></div></div></div>
+    <div class="outcomes"><span><span lang="en">Tool success</span><span lang="zh-CN">工具成功率</span> <b>100.0%</b></span> <span lang="en">5 of 5 known outcomes succeeded</span><span lang="zh-CN">已知结果 5 次，成功 5 次</span></div>
+    <div class="sheet"><h2><span lang="en">Token and cost breakdown</span><span lang="zh-CN">Token 与费用构成</span></h2>
+    <div class="split"><span>Tokens</span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.21912350597609562"></i><i class="c1" style="flex-grow:0.06872509960159362"></i><i class="c2" style="flex-grow:0.6673306772908366"></i><i class="c3" style="flex-grow:0.044820717131474105"></i></div></div><div class="split"><span><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.3196512895023611"></i><i class="c1" style="flex-grow:0.5012713403559753"></i><i class="c2" style="flex-grow:0.09734834725753723"></i><i class="c3" style="flex-grow:0.08172902288412641"></i></div></div>
+    <table><thead><tr><th><span lang="en">Category</span><span lang="zh-CN">类别</span></th><th>Tokens</th><th><span lang="en">Token %</span><span lang="zh-CN">用量占比</span></th>
+    <th><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></th><th><span lang="en">Cost %</span><span lang="zh-CN">费用占比</span></th></tr></thead><tbody>
+    <tr><th scope="row"><i class="dot c0" aria-hidden="true"></i><span lang="en">Uncached input</span><span lang="zh-CN">普通输入</span></th><td>79,200</td>
+    <td>21.9%</td><td>$0.2376</td>
+    <td>32.0%</td></tr>
+    <tr><th scope="row"><i class="dot c1" aria-hidden="true"></i><span lang="en">Output</span><span lang="zh-CN">输出</span></th><td>24,840</td>
+    <td>6.9%</td><td>$0.3726</td>
+    <td>50.1%</td></tr>
+    <tr><th scope="row"><i class="dot c2" aria-hidden="true"></i><span lang="en">Cache reads</span><span lang="zh-CN">缓存读取</span></th><td>241,200</td>
+    <td>66.7%</td><td>$0.0724</td>
+    <td>9.7%</td></tr>
+    <tr><th scope="row"><i class="dot c3" aria-hidden="true"></i><span lang="en">Cache writes</span><span lang="zh-CN">缓存写入</span></th><td>16,200</td>
+    <td>4.5%</td><td>$0.0607</td>
+    <td>8.2%</td></tr></tbody></table></div>
+  </section><section class="panel" id="view-3" aria-labelledby="label-3">
+    <div class="metrics"><div><div class="caption"><span lang="en">Estimated cost</span><span lang="zh-CN">估算费用</span></div><strong>$0.3152</strong><div class="note">USD</div></div><div><div class="caption">Tokens</div><strong>258,260</strong><div class="note"><span lang="en">Includes cache</span><span lang="zh-CN">包含缓存</span></div></div><div><div class="caption"><span lang="en">Sessions</span><span lang="zh-CN">会话</span></div><strong>1</strong><div class="note">1 <span lang="en">messages</span><span lang="zh-CN">条消息</span></div></div><div><div class="caption"><span lang="en">Tool calls</span><span lang="zh-CN">工具调用</span></div><strong>3</strong><div class="note">0 <span lang="en">failed</span><span lang="zh-CN">次失败</span> · 0 <span lang="en">unresolved</span><span lang="zh-CN">次无结果</span></div></div></div>
+    <div class="outcomes"><span><span lang="en">Tool success</span><span lang="zh-CN">工具成功率</span> <b>100.0%</b></span> <span lang="en">3 of 3 known outcomes succeeded</span><span lang="zh-CN">已知结果 3 次，成功 3 次</span></div>
+    <div class="sheet"><h2><span lang="en">Token and cost breakdown</span><span lang="zh-CN">Token 与费用构成</span></h2>
+    <div class="split"><span>Tokens</span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.16154263145667158"></i><i class="c1" style="flex-grow:0.05475102609773097"></i><i class="c2" style="flex-grow:0.7504065670254783"></i><i class="c3" style="flex-grow:0.03329977542011926"></i></div></div><div class="split"><span><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.26469561907178885"></i><i class="c1" style="flex-grow:0.448561367890112"></i><i class="c2" style="flex-grow:0.18443676046061605"></i><i class="c3" style="flex-grow:0.1023062525774831"></i></div></div>
+    <table><thead><tr><th><span lang="en">Category</span><span lang="zh-CN">类别</span></th><th>Tokens</th><th><span lang="en">Token %</span><span lang="zh-CN">用量占比</span></th>
+    <th><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></th><th><span lang="en">Cost %</span><span lang="zh-CN">费用占比</span></th></tr></thead><tbody>
+    <tr><th scope="row"><i class="dot c0" aria-hidden="true"></i><span lang="en">Uncached input</span><span lang="zh-CN">普通输入</span></th><td>41,720</td>
+    <td>16.2%</td><td>$0.0834</td>
+    <td>26.5%</td></tr>
+    <tr><th scope="row"><i class="dot c1" aria-hidden="true"></i><span lang="en">Output</span><span lang="zh-CN">输出</span></th><td>14,140</td>
+    <td>5.5%</td><td>$0.1414</td>
+    <td>44.9%</td></tr>
+    <tr><th scope="row"><i class="dot c2" aria-hidden="true"></i><span lang="en">Cache reads</span><span lang="zh-CN">缓存读取</span></th><td>193,800</td>
+    <td>75.0%</td><td>$0.0581</td>
+    <td>18.4%</td></tr>
+    <tr><th scope="row"><i class="dot c3" aria-hidden="true"></i><span lang="en">Cache writes</span><span lang="zh-CN">缓存写入</span></th><td>8,600</td>
+    <td>3.3%</td><td>$0.0323</td>
+    <td>10.2%</td></tr></tbody></table></div>
+  </section><section class="panel" id="view-4" aria-labelledby="label-4">
+    <div class="metrics"><div><div class="caption"><span lang="en">Estimated cost</span><span lang="zh-CN">估算费用</span></div><strong>$0.3031</strong><div class="note">USD</div></div><div><div class="caption">Tokens</div><strong>126,200</strong><div class="note"><span lang="en">Includes cache</span><span lang="zh-CN">包含缓存</span></div></div><div><div class="caption"><span lang="en">Sessions</span><span lang="zh-CN">会话</span></div><strong>1</strong><div class="note">2 <span lang="en">messages</span><span lang="zh-CN">条消息</span></div></div><div><div class="caption"><span lang="en">Tool calls</span><span lang="zh-CN">工具调用</span></div><strong>3</strong><div class="note">1 <span lang="en">failed</span><span lang="zh-CN">次失败</span> · 0 <span lang="en">unresolved</span><span lang="zh-CN">次无结果</span></div></div></div>
+    <div class="outcomes"><span><span lang="en">Tool success</span><span lang="zh-CN">工具成功率</span> <b>66.7%</b></span> <span lang="en">2 of 3 known outcomes succeeded</span><span lang="zh-CN">已知结果 3 次，成功 2 次</span></div>
+    <div class="sheet"><h2><span lang="en">Token and cost breakdown</span><span lang="zh-CN">Token 与费用构成</span></h2>
+    <div class="split"><span>Tokens</span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.3058637083993661"></i><i class="c1" style="flex-grow:0.08082408874801902"></i><i class="c2" style="flex-grow:0.5879556259904913"></i><i class="c3" style="flex-grow:0.025356576862123614"></i></div></div><div class="split"><span><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></span><div class="stack" aria-hidden="true"><i class="c0" style="flex-grow:0.38210255394971293"></i><i class="c1" style="flex-grow:0.5048505246485845"></i><i class="c2" style="flex-grow:0.0734508018214215"></i><i class="c3" style="flex-grow:0.039596119580281135"></i></div></div>
+    <table><thead><tr><th><span lang="en">Category</span><span lang="zh-CN">类别</span></th><th>Tokens</th><th><span lang="en">Token %</span><span lang="zh-CN">用量占比</span></th>
+    <th><span lang="en">Est. cost</span><span lang="zh-CN">估算费用</span></th><th><span lang="en">Cost %</span><span lang="zh-CN">费用占比</span></th></tr></thead><tbody>
+    <tr><th scope="row"><i class="dot c0" aria-hidden="true"></i><span lang="en">Uncached input</span><span lang="zh-CN">普通输入</span></th><td>38,600</td>
+    <td>30.6%</td><td>$0.1158</td>
+    <td>38.2%</td></tr>
+    <tr><th scope="row"><i class="dot c1" aria-hidden="true"></i><span lang="en">Output</span><span lang="zh-CN">输出</span></th><td>10,200</td>
+    <td>8.1%</td><td>$0.1530</td>
+    <td>50.5%</td></tr>
+    <tr><th scope="row"><i class="dot c2" aria-hidden="true"></i><span lang="en">Cache reads</span><span lang="zh-CN">缓存读取</span></th><td>74,200</td>
+    <td>58.8%</td><td>$0.0223</td>
+    <td>7.3%</td></tr>
+    <tr><th scope="row"><i class="dot c3" aria-hidden="true"></i><span lang="en">Cache writes</span><span lang="zh-CN">缓存写入</span></th><td>3,200</td>
+    <td>2.5%</td><td>$0.0120</td>
+    <td>4.0%</td></tr></tbody></table></div>
+  </section></div>
+<section class="sheet"><h2><span lang="en">Cost across all agents</span><span lang="zh-CN">各智能体费用对比</span></h2>
+<div class="bar-row">
+    <strong>Codex</strong><div class="track" aria-hidden="true">
+      <div class="fill" style="width:43.7%"></div></div>
+    <b>$1.0565</b><span class="share">43.7%</span></div><div class="bar-row">
+    <strong>Claude Code</strong><div class="track" aria-hidden="true">
+      <div class="fill" style="width:30.7%"></div></div>
+    <b>$0.7433</b><span class="share">30.7%</span></div><div class="bar-row">
+    <strong>Kimi Code</strong><div class="track" aria-hidden="true">
+      <div class="fill" style="width:13.0%"></div></div>
+    <b>$0.3152</b><span class="share">13.0%</span></div><div class="bar-row">
+    <strong>OpenCode</strong><div class="track" aria-hidden="true">
+      <div class="fill" style="width:12.5%"></div></div>
+    <b>$0.3031</b><span class="share">12.5%</span></div></section>
+<footer><span lang="en">Costs use built-in USD rates and may differ from invoices. Each row groups sessions by agent. Only counts, estimated costs and agent labels are included.</span><span lang="zh-CN">费用按内置美元费率估算，与实际账单可能有差异。报告只包含按智能体汇总的计数、费用估算和智能体名称。</span></footer>
+<details><summary><span lang="en">Which call failed, and how can I check?</span><span lang="zh-CN">哪次调用失败了？如何核对？</span></summary>
+<p><span lang="en">OpenCode reports two successes and one failure. Look for the test call in the synthetic JSON. Exported reports omit tool names and message text.</span><span lang="zh-CN">OpenCode 有两次成功、一次失败。在合成 JSON 中查看 test 调用即可核对。离线报告省略工具名称和消息正文。</span></p>
+<a href="https://github.com/Serennity007/agent-trace/blob/main/examples/report-demo/open.json"><span lang="en">Inspect the sample JSON ↗</span><span lang="zh-CN">检查样例 JSON ↗</span></a></details>
+<nav class="source" aria-label="Resources / 项目资料">
+<a href="index.html#focus-agent-trace"><span lang="en">← Portfolio</span><span lang="zh-CN">← 返回作品集</span></a>
+<a href="https://github.com/Serennity007/agent-trace">GitHub</a>
+<a href="https://github.com/Serennity007/agent-trace/blob/main/docs/first-run.md"><span lang="en">Reproduce the report</span><span lang="zh-CN">复现报告</span></a>
+<a href="https://github.com/Serennity007/agent-trace/tree/main/examples/report-demo"><span lang="en">Synthetic logs</span><span lang="zh-CN">合成日志</span></a>
+<a href="https://github.com/Serennity007/agent-trace/blob/main/src/pricing.js"><span lang="en">Price assumptions</span><span lang="zh-CN">估算费率</span></a>
+</nav>
+</article></main></body></html>
