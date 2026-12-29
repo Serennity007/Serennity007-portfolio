@@ -2,13 +2,14 @@
 
 # Zhengtao Liang — Portfolio & Resume
 
-Explore multi-agent simulations and tools for inspecting how coding agents work.
+Try three experiments with synthetic data, from rank reversals to agent costs and rumor propagation.
 
 [Portfolio](https://serennity007.github.io/Serennity007-portfolio/) · [中文简历](https://serennity007.github.io/Serennity007-portfolio/resume.html) · [English Resume](https://serennity007.github.io/Serennity007-portfolio/resume-en.html)
 
-## Try two projects
+## Three browser experiments
 
-- [Agent Trace](https://serennity007.github.io/Serennity007-portfolio/agent-trace.html) · Compare four coding agents across six synthetic sessions. Switch to OpenCode to find a failed call. The bilingual report also works offline.
+- [Rank Lab](https://serennity007.github.io/Serennity007-portfolio/rank-lab.html?lang=en#3) · Can you tie three rows for first by changing only the fifth? Share your settings or download both CSVs to check the result with Python.
+- [Agent Trace](https://serennity007.github.io/Serennity007-portfolio/agent-trace.html) · Compare four coding agents across six synthetic sessions. Select OpenCode to check how many tool calls failed. The bilingual report also works offline.
 - [MurmurBay](https://serennity007.github.io/murmurbay/) · Watch 12 residents respond to one message. Keep the seed fixed and change one intervention to compare outcomes.
 
 ## Run locally

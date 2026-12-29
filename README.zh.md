@@ -2,13 +2,14 @@
 
 # 梁正涛 — 作品集与简历
 
-在浏览器里运行多智能体模拟，或检查编程智能体的用量、费用与工具调用。
+从排名反转、智能体费用到传言传播，三个实验都能在浏览器里直接体验。
 
 [在线作品集](https://serennity007.github.io/Serennity007-portfolio/) · [中文简历](https://serennity007.github.io/Serennity007-portfolio/resume.html) · [English Resume](https://serennity007.github.io/Serennity007-portfolio/resume-en.html)
 
 ## 直接体验
 
-- [Agent Trace](https://serennity007.github.io/Serennity007-portfolio/agent-trace.html) · 用六个合成会话比较四种工具的 Token 用量和估算费用。切换到 OpenCode，找出一次调用失败。支持中英文与离线下载。
+- [排名实验](https://serennity007.github.io/Serennity007-portfolio/rank-lab.html?lang=zh#3) · 保持原来的分数不变，看看新样本如何改变排名。尝试只调第五行，让三个样本并列第一。可导出当前 CSV 并用 Python 复算。
+- [Agent Trace](https://serennity007.github.io/Serennity007-portfolio/agent-trace.html) · 用六个合成会话比较四种工具的 Token 用量和估算费用。切换到 OpenCode，核对三次工具调用中有几次失败。支持中英文与离线下载。
 - [MurmurBay](https://serennity007.github.io/murmurbay/) · 让 12 位居民回应同一条消息。固定种子，改变一个干预条件，再对比结果。
 
 ## 本地运行

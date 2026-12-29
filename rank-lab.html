@@ -6,10 +6,13 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>分数没变，为什么第一名换了？ · Percentile ranks | Serennity007</title>
-<meta name="description" content="用 3 到 5 个合成样本，看百分位排名怎样随样本池变化。A three-step experiment in percentile ranking with fixed raw scores, reproducible in Python.">
+<meta name="description" content="用 3 到 5 个合成样本，看百分位排名怎样随样本池变化。Change the fifth row, share your result and verify the ranking in Python.">
 <meta property="og:title" content="Same scores, different winner? · 分数没变，第一名却换了">
-<meta property="og:description" content="Add two rows and see where the lead changes. A hands-on example of percentile ranking with the original Python code.">
+<meta property="og:description" content="Can you make three rows tie for first? Change two scores and verify your answer with the downloadable CSVs and Python code.">
 <meta property="og:type" content="website">
+<meta name="author" content="Serennity007">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://serennity007.github.io/Serennity007-portfolio/rank-lab.html">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#172842;--muted:#495c71;--line:#d6dfdf;--a:#1555ca;--c:#af421d;--paper:#f6f7f4}
@@ -62,7 +65,29 @@ footer p{max-width:50ch}
 #url{width:100%;padding:6px;border:1px solid #7e8ca1;font:inherit}
 #status{font-size:13px;color:var(--a)}
 :lang(zh-CN) h1{letter-spacing:-.02em}
+h1{text-wrap:balance}
+#custom{background:#f6f8fa;border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:15px 0 4px}
+#custom .meta{margin:0 0 7px}
+#challenge{font-size:15px}
+#sliders{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#sliders label{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}
+#sliders output{color:var(--a);font:700 17px/1.4 ui-monospace,Consolas,monospace}
+#sliders input{display:block;width:100%;height:32px;margin:0;accent-color:var(--a);cursor:pointer}
+#proof{margin:15px 0 11px;padding-top:10px;border-top:1px solid var(--line)}
+#proof .action{font-size:13px;padding:7px 11px}
+#proof pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#172842;color:#eff6ff;line-height:1.55;font-size:13px;padding:12px 14px;border-radius:8px}
+#proof a{overflow-wrap:anywhere}
+#next{margin:0 0 15px;font-size:14px}
+#next a{display:inline-block;padding:6px 0}
 @media(max-width:620px){
+ #sliders{gap:16px}
+ #custom{padding:10px 11px}
+ #challenge{font-size:14px}
+ #custom .meta{align-items:center}
+ #proof .tail{gap:7px}
+ .why b{overflow-wrap:anywhere}
+ .why>div{overflow-wrap:anywhere}
+
  main{padding:0 14px 24px}
  .motif{display:none}.hero{padding:22px 0 18px} .sub{font-size:15px}
  header{padding:14px 0}.controls{gap:8px}.controls a{display:none}
@@ -99,6 +124,15 @@ footer p{max-width:50ch}
   <div class="meta"><h2 id="winner" aria-live="polite"></h2><button id="share" type="button">复制这一步的链接</button></div>
   <div id="status" role="status"></div><input id="url" aria-label="分享链接 / Share link" readonly hidden>
   <div id="chart"></div>
+  <div id="custom" hidden>
+    <div class="meta"><strong id="challenge"></strong><button id="reset" type="button">还原</button></div>
+    <div id="sliders">
+      <div><label for="q"><span id="qlabel">质量</span><output id="qvalue" for="q">8</output></label>
+        <input type="range" id="q" min="0" max="40" step="1" value="8"></div>
+      <div><label for="m"><span id="mlabel">动量</span><output id="mvalue" for="m">27</output></label>
+        <input type="range" id="m" min="0" max="40" step="1" value="27"></div>
+    </div>
+  </div>
   <div class="explain"><p id="note"></p><div class="why" id="why"></div></div>
 </div>
 <details open>
@@ -106,6 +140,16 @@ footer p{max-width:50ch}
   <p id="rule"></p>
   <table><thead><tr id="cols"></tr></thead><tbody id="raw"></tbody></table>
   <p id="scope"></p>
+  <div id="proof">
+    <strong id="proofTitle">复算当前样本</strong>
+    <p id="how"></p>
+    <div class="tail">
+      <a class="action" id="quality" download="quality.csv">↓ quality.csv</a>
+      <a class="action" id="momentum" download="momentum.csv">↓ momentum.csv</a>
+    </div>
+    <pre><code id="command"></code></pre>
+    <p id="expected"></p>
+  </div>
   <div class="tail">
     <a id="fixture" href="https://github.com/Serennity007/awesome-stock-quant-skills/tree/a270da8aefbb0123a874f277c980edcc50014c03/examples/ensemble">原始 CSV ↗</a>
     <a id="code" href="https://github.com/Serennity007/awesome-stock-quant-skills/blob/a270da8aefbb0123a874f277c980edcc50014c03/my-skills/master-ensemble/scripts/ensemble.py">Python 源码 ↗</a>
@@ -114,14 +158,29 @@ footer p{max-width:50ch}
 </details>
 </section>
 <footer><p id="tip"></p><a class="action follow" id="follow" href="https://github.com/Serennity007">在 GitHub 关注 Serennity007 ↗</a></footer>
+<p id="next"><a href="agent-trace.html" id="trace"></a></p>
 <p class="small" id="footnote"></p>
 </main>
 <script>
 'use strict';
 // The first three rows match the two linked CSVs. Rows 4 and 5 are synthetic extensions.
 const inputs = [[10,30],[20,10],[30,20],[5,23],[8,27]];
-function rankPool(n) {
+const defaults=inputs[4];
+function parseStep(hash) {
+  const match=/^#5\/(\d{1,2})\/(\d{1,2})$/.exec(hash);
+  if(match && +match[1]<=40 && +match[2]<=40) return {n:5,pair:[+match[1],+match[2]]};
+  return {n:hash==='#5'?5:hash==='#4'?4:3,pair:defaults};
+}
+function stepHash(n,pair) {
+  return n===5 && pair.some((v,i)=>v!==defaults[i]) ? '#5/'+pair.join('/') : '#'+n;
+}
+function makeCSV(rows,key) {
+  const names=['示例甲','示例乙','示例丙','示例丁','示例戊'];
+  return ['code,name,total',...rows.map(r=>[r.id,names[Number(r.id)-1],r[key]].join(','))].join('\n')+'\n';
+}
+function rankPool(n,pair=defaults) {
   const pool=inputs.slice(0,n);
+  if(n===5) pool[4]=pair;
   const ranked=pool.map(([q,m],index)=>{
     const rank=(column,value)=>{
       const below=pool.filter(row=>row[column]<value).length;
@@ -141,9 +200,17 @@ let zh=lang==='zh'||(lang!=='en'&&navigator.language.toLowerCase().startsWith('z
 const tr=(cn,en)=>zh?cn:en;
 const write=(id,cn,en)=>{el(id).textContent=tr(cn,en)};
 const color=id=>id==='000001'?'blue':id==='000003'?'rust':'other';
-const size=()=>['#3','#4','#5'].includes(location.hash)?Number(location.hash[1]):3;
+let {n,pair}=parseStep(location.hash);
+function syncUrl(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  const url=new URL(location.href);
+  url.searchParams.set('lang',zh?'zh':'en');
+  url.hash=stepHash(n,pair);
+  history.replaceState(null,'',url);
+}
 function render() {
-  const n=size(), rows=rankPool(n);
+  const rows=rankPool(n,pair);
+  const custom=n===5&&pair.some((v,i)=>v!==defaults[i]);
   const original=rows.slice().sort((x,y)=>x.id.localeCompare(y.id));
   const [first,,third]=original;
   document.documentElement.lang=tr('zh-CN','en');
@@ -156,9 +223,16 @@ function render() {
     if(k===n) el('s'+k).setAttribute('aria-current','step');
     else el('s'+k).removeAttribute('aria-current');
   }
+  el('custom').hidden=n!==5;
+  el('q').value=el('qvalue').textContent=pair[0];
+  el('m').value=el('mvalue').textContent=pair[1];
+  write('qlabel','质量','Quality');
+  write('mlabel','动量','Momentum');
+  write('reset','还原','Reset');
+  write('challenge','只调 000005，能让三者并列第一吗？','Can you tie three for first by changing only 000005?');
   const leaders=rows.filter(row=>row.score===rows[0].score);
   if(leaders.length===1) write('winner',rows[0].id+' 领先',rows[0].id+' leads');
-  else write('winner','两者并列第一 · 75.0 分','Tied for first at 75.0');
+  else write('winner',leaders.length+' 个样本并列第一 · '+rows[0].score.toFixed(1)+' 分',leaders.length+' tied for first at '+rows[0].score.toFixed(1));
   write('share','复制这一步的链接','Copy step link');
   el('status').textContent='';el('url').hidden=true;
   el('chart').innerHTML=rows.map(r=>`<div class="row ${color(r.id)}"><div class="scoreline">
@@ -166,32 +240,65 @@ function render() {
     <strong>${r.score.toFixed(1)}</strong></div></div>`).join('');
   if(n===3) write('note','000003 的质量排在最前，动量高于一个样本。下一步，加入一个质量较低、动量较高的样本。','000003 leads on quality and beats one other row on momentum. Add a fourth row with low quality and high momentum.');
   if(n===4) write('note','000004 的质量低于 000001，动量高于 000003。两者的弱项都变成 2/4，正好打平。000002 与 000004 也并列。','000004 scores below 000001 on quality and above 000003 on momentum. Both leaders now rank 2/4 on their weaker factor. 000002 and 000004 also tie.');
-  if(n===5) write('note','两位新成员的质量都低于 000001，动量都高于 000003。前者的质量排名从 1/3 升到 3/5，后者的动量排名从 2/3 降到 2/5。','Both new rows rank below 000001 on quality and above 000003 on momentum. The quality rank of 000001 rises from 1/3 to 3/5. The momentum rank of 000003 falls from 2/3 to 2/5.');
-  el('why').innerHTML=[first,third].map(r=>`<div><b class="${color(r.id)}">${r.id}</b>(${r.a}/${n} + ${r.b}/${n}) × 50 = ${r.score.toFixed(1)}</div>`).join('');
+  if(n===5&&!custom) write('note','两位新成员的质量都低于 000001，动量都高于 000003。前者的质量排名从 1/3 升到 3/5，后者的动量排名从 2/3 降到 2/5。','Both new rows rank below 000001 on quality and above 000003 on momentum. The quality rank of 000001 rises from 1/3 to 3/5. The momentum rank of 000003 falls from 2/3 to 2/5.');
+  if(custom) {
+    const delta=first.score-third.score;
+    const prefix=leaders.length===3?tr('挑战成功！三者并列第一。','Three-way tie! '):'';
+    const diff=delta===0?tr('000001 与 000003 同分。','000001 and 000003 have the same score.'):
+      (delta>0?'000001':'000003')+tr(' 比 ',' leads ')+(delta>0?'000003':'000001')+tr(' 高 ',' by ')+Math.abs(delta).toFixed(1)+tr(' 分。',' points.');
+    const fifth=original[4];
+    el('note').textContent=prefix+diff+tr('仅改变 000005 的原始分，它的共识分为 ',' Only row 000005 changed. Its new score is ')+fifth.score.toFixed(1)+tr('。','.');
+  }
+  el('why').innerHTML=(custom?[first,third,original[4]]:[first,third]).map(r=>`<div><b class="${color(r.id)}">${r.id}</b>(${r.a}/${n} + ${r.b}/${n}) × 50 = ${r.score.toFixed(1)}</div>`).join('');
   write('calc','原始分和计算方法','Raw scores and arithmetic');
   write('rule','质量和动量分别从低到高排，最低为 1，并列取平均名次。每个名次除以样本数，取两项的平均值再乘 100，最后保留一位小数。','Rank quality and momentum separately, lowest first, starting at 1. Average tied ranks. Divide each rank by the row count, average the two fractions and multiply by 100. Round only at the end.');
   el('cols').innerHTML=tr(['编号','质量','动量','质量排名','动量排名'],['ID','Quality','Momentum','Q rank','M rank']).map(v=>'<th scope="col">'+v+'</th>').join('');
   el('raw').innerHTML=original.map(r=>`<tr><th class="${color(r.id)}" scope="row">${r.id}</th><td>${r.q}</td><td>${r.m}</td><td>${r.a}/${n}</td><td>${r.b}/${n}</td></tr>`).join('');
-  write('scope','前三行来自仓库里的两个示例 CSV。第四、五行是本页新增的合成数据。表格按编号展示，图中同分样本在本例中按编号排列。','The first three rows are from the two example CSVs. Rows four and five are synthetic additions for this page. The table follows ID order. Ties in this example are displayed by ID.');
+  write('scope','前三行来自仓库示例，后两行为新增合成样本。图中同分时先按百分位达 90% 的次数、再按编号排序，得分相同仍算并列。','The first three rows come from the repository. Rows four and five are synthetic additions. Tied scores stay tied, displayed by number of percentiles at or above 90%, then by ID.');
+  write('proofTitle','用 Python 复算这 '+n+' 行','Reproduce these '+n+' rows in Python');
+  write('how','下载两个 CSV 放入项目根目录。安装 pandas 后运行下方命令。更换样本后请使用新下载的文件，并核对文件名。','Save both CSVs at the project root. With pandas installed, run the command below. After changing the inputs, download the files again and check the filenames.');
+  const suffix=n===5?'-5-'+pair.join('-'):'-'+n;
+  for(const [name,key] of [['quality','q'],['momentum','m']]) {
+    const link=el(name);
+    link.href='data:text/csv;charset=utf-8,'+encodeURIComponent(makeCSV(original,key));
+    link.download=name+suffix+'.csv';
+    link.textContent='↓ '+link.download;
+  }
+  el('command').textContent='python my-skills/master-ensemble/scripts/ensemble.py --csvs '+el('quality').download+' '+el('momentum').download+' --out rank'+suffix+'.csv';
+  el('expected').textContent=tr('最高分样本 · ','Top score · ')+leaders.map(r=>r.id).join(' / ')+' · '+rows[0].score.toFixed(1);
+  write('trace','下一个实验 · 6.6% 的 Token 为什么占了 40.8% 的估算费用？ ↗','Next experiment · Why do 6.6% of tokens account for 40.8% of the estimated cost? ↗');
   write('fixture','原始 CSV ↗','Original CSVs ↗');
   write('code','Python 源码 ↗','Python source ↗');
-  write('guide','复算前三行 ↗','Reproduce the first three ↗');
+  write('guide','获取项目与安装说明 ↗','Get the project and setup instructions ↗');
   write('tip','比较两次排名，先检查样本是否相同。关注作者，获取后续可以自己复算的实验。','Comparing two rankings? Check which rows changed first. Follow for more experiments you can reproduce.');
   write('follow','在 GitHub 关注 Serennity007 ↗','Follow Serennity007 on GitHub ↗');
   write('footnote','仅使用合成数据演示排名算法，分数不代表预期收益。计算在本机完成。','Synthetic ranking example. Scores do not estimate returns. All calculations run in your browser.');
 }
 el('lang').addEventListener('click',()=>{
   zh=!zh;
-  const u=new URL(location.href);
-  u.searchParams.set('lang',zh?'zh':'en');
-  if(location.protocol==='https:'||location.protocol==='http:') history.replaceState(null,'',u);
+  syncUrl();
   render();
 });
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{
+  ({n,pair}=parseStep(location.hash));
+  render();
+});
+for(const field of ['q','m']) {
+  el(field).addEventListener('input',()=>{
+    pair=[Number(el('q').value),Number(el('m').value)];
+    render();
+  });
+  el(field).addEventListener('change',syncUrl);
+}
+el('reset').addEventListener('click',()=>{
+  pair=defaults;
+  syncUrl();
+  render();
+});
 el('share').addEventListener('click',async()=>{
   const u=new URL('https://serennity007.github.io/Serennity007-portfolio/rank-lab.html');
   u.searchParams.set('lang',zh?'zh':'en');
-  u.hash=String(size());
+  u.hash=stepHash(n,pair);
   try{
     await navigator.clipboard.writeText(u.href);
     write('status','链接已复制。','Link copied.');

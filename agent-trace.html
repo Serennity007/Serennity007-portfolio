@@ -2,7 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent Trace · Interactive sample / 交互样例</title>
+<title>Agent Trace · 6.6% of tokens, 40.8% of estimated cost?</title>
+<meta name="description" content="Explore six synthetic coding sessions. Compare output costs and tool failures across four agents. 六个合成会话，比较四种智能体的费用和工具调用结果。无需上传日志。">
+<link rel="canonical" href="https://serennity007.github.io/Serennity007-portfolio/agent-trace.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://serennity007.github.io/Serennity007-portfolio/agent-trace.html">
+<meta property="og:title" content="Agent Trace · 6.6% of tokens, 40.8% of estimated cost?">
+<meta property="og:description" content="Explore six synthetic coding sessions. Compare output costs and tool failures across four agents. 六个合成会话，比较四种智能体的费用和工具调用结果。无需上传日志。">
+<meta name="twitter:card" content="summary">
 <style>* {box-sizing:border-box}
 :root {color-scheme:light;--ink:#172922;--hint:#596b62;--rule:#d9e2dc;--green:#12654f;--base:#f2f5f1}
 body {margin:0;color:var(--ink);background:var(--base);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
@@ -101,16 +108,26 @@ footer {color:var(--hint);font-size:13px;margin-top:16px}
 #pick-0:checked ~ #view-0{display:block}#pick-1:checked ~ #view-1{display:block}#pick-2:checked ~ #view-2{display:block}#pick-3:checked ~ #view-3{display:block}#pick-4:checked ~ #view-4{display:block}
 .demo {display:flex;align-items:center;justify-content:space-between;gap:12px 24px;background:#e3eee6;color:#184336;border-radius:12px;margin:20px 0 0;padding:16px 20px;font-size:14px}
 .demo strong {display:block;margin-bottom:4px;font-size:15px}
-.demo a {flex:none;display:block;background:#12654f;color:#fff;padding:10px 15px;font-weight:600;text-decoration:none;border-radius:9px}
-.demo a:hover {background:#123f34}
+.actions {display:flex;flex:none;flex-direction:column;gap:10px;align-items:center}
+.actions a,.next a {color:var(--green);font-weight:600;text-underline-offset:3px}
+.actions .download {background:var(--green);color:#fff;padding:10px 15px;text-decoration:none;border-radius:9px}
+.actions .download:hover {background:#123f34}
+.opencode-tip {display:none}
+main:has(#pick-4:checked) .overview-tip {display:none}
+main:has(#pick-4:checked) .opencode-tip {display:block}
+.next {margin:20px 0 0;font-size:15px}
 .source {display:flex;flex-wrap:wrap;gap:8px 22px;border-top:1px solid var(--rule);margin-top:18px;padding:18px 0;font-size:14px}
 .source a,details a {color:#12654f;text-underline-offset:3px;font-weight:600}
 details {font-size:14px;margin-top:18px;color:#26493d}
 summary {cursor:pointer;font-weight:600}
 details p {max-width:72ch;margin:8px 0}
 a:focus-visible,summary:focus-visible {outline:3px solid #2d6e9b;outline-offset:4px}
-@media(max-width:690px){.demo {padding:13px;display:block;margin-top:14px}.demo a {display:inline-block;margin-top:10px;padding:8px 12px}}
-@media print{.demo,.source,details{display:none}}
+@media(max-width:690px){
+  .demo {padding:13px;display:block;margin-top:14px}
+  .actions {flex-direction:row;flex-wrap:wrap;margin-top:10px;gap:10px 16px;font-size:13px}
+  .actions .download {padding:8px 12px}
+}
+@media print{.demo,.source,.next,details{display:none}}
 </style></head>
 <body><main>
 <input class="toggle" id="language" type="checkbox" aria-label="中文 / English">
@@ -118,8 +135,10 @@ a:focus-visible,summary:focus-visible {outline:3px solid #2d6e9b;outline-offset:
 <label for="language"><span lang="en">中文</span><span lang="zh-CN">English</span></label></header>
 <aside class="demo"><div>
 <strong><span lang="en">Interactive sample · Six synthetic sessions</span><span lang="zh-CN">交互样例 · 六个合成会话</span></strong>
-<span lang="en">Compare output tokens (6.6%) with their estimated cost (40.8%). Then select OpenCode to find the failed call.</span><span lang="zh-CN">输出只占 Token 用量的 6.6%，却占估算费用的 40.8%。切换到 OpenCode，看看有几次工具调用失败。</span></div>
-<a href="agent-trace-sample.html" download="agent-trace-sample.html"><span lang="en">Download offline HTML ↓</span><span lang="zh-CN">下载离线报告 ↓</span></a></aside>
+<div class="overview-tip"><span lang="en">In All agents, output accounts for 6.6% of tokens and 40.8% of estimated cost. Select OpenCode. How many of its three tool calls failed?</span><span lang="zh-CN">在“全部智能体”中，输出占 Token 用量的 6.6%，占估算费用的 40.8%。切换到 OpenCode，看看 3 次工具调用中有几次失败。</span></div>
+<div class="opencode-tip"><span lang="en">For OpenCode alone, output accounts for 8.1% of tokens and 50.5% of estimated cost. Check Tool calls for the failure count, then open the sample JSON below to identify the call.</span><span lang="zh-CN">单看 OpenCode，输出占用量的 8.1%，占估算费用的 50.5%。在“工具调用”中看失败次数，再打开下方的样例 JSON 核对是哪次调用。</span></div></div>
+<div class="actions"><a class="download" href="agent-trace-sample.html" download="agent-trace-sample.html"><span lang="en">Download offline HTML ↓</span><span lang="zh-CN">下载离线报告 ↓</span></a>
+<a href="https://github.com/Serennity007"><span lang="en">Follow Serennity007 ↗</span><span lang="zh-CN">关注 Serennity007 ↗</span></a></div></aside>
 <article>
 <h1><span lang="en">Agent usage</span><span lang="zh-CN">智能体用量</span></h1>
 <div class="views"><input type="radio" class="choice" id="pick-0" name="agent" aria-controls="view-0" checked>
@@ -238,9 +257,12 @@ a:focus-visible,summary:focus-visible {outline:3px solid #2d6e9b;outline-offset:
       <div class="fill" style="width:12.5%"></div></div>
     <b>$0.3031</b><span class="share">12.5%</span></div></section>
 <footer><span lang="en">Costs use built-in USD rates and may differ from invoices. Each row groups sessions by agent. Only counts, estimated costs and agent labels are included.</span><span lang="zh-CN">费用按内置美元费率估算，与实际账单可能有差异。报告只包含按智能体汇总的计数、费用估算和智能体名称。</span></footer>
-<details><summary><span lang="en">Which call failed, and how can I check?</span><span lang="zh-CN">哪次调用失败了？如何核对？</span></summary>
+<details><summary><span lang="en">Why does output cost so much?</span><span lang="zh-CN">为什么输出的费用占比更高？</span></summary>
+<p><span lang="en">All agents combined produced 81,180 of 1,233,900 tokens, costing $0.9870 out of $2.4181. The sample prices output tokens higher than cache reads. For example, OpenCode uses $15 per million output tokens and $0.30 per million cache reads.</span><span lang="zh-CN">全部智能体合计使用 1,233,900 个 Token，其中输出 81,180 个。总费用估算为 2.4181 美元，其中输出占 0.9870 美元。样例对输出的定价高于缓存读取。以 OpenCode 为例，每百万 Token 的输出和缓存读取分别按 15 美元和 0.30 美元计算。</span></p></details>
+<details><summary><span lang="en">Which OpenCode call failed, and how can I check?</span><span lang="zh-CN">OpenCode 哪次调用失败了？如何核对？</span></summary>
 <p><span lang="en">OpenCode reports two successes and one failure. Look for the test call in the synthetic JSON. Exported reports omit tool names and message text.</span><span lang="zh-CN">OpenCode 有两次成功、一次失败。在合成 JSON 中查看 test 调用即可核对。离线报告省略工具名称和消息正文。</span></p>
 <a href="https://github.com/Serennity007/agent-trace/blob/main/examples/report-demo/open.json"><span lang="en">Inspect the sample JSON ↗</span><span lang="zh-CN">检查样例 JSON ↗</span></a></details>
+<p class="next"><a lang="en" href="rank-lab.html?lang=en#3">Next experiment · Can the winner change when the original scores stay fixed? →</a><a lang="zh-CN" href="rank-lab.html?lang=zh#3">下一个实验 · 原始分没变，为什么第一名换了？→</a></p>
 <nav class="source" aria-label="Resources / 项目资料">
 <a href="index.html#focus-agent-trace"><span lang="en">← Portfolio</span><span lang="zh-CN">← 返回作品集</span></a>
 <a href="https://github.com/Serennity007/agent-trace">GitHub</a>
