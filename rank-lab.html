@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>分数没变，为什么第一名换了？ · Percentile ranks | Serennity007</title>
+<meta name="description" content="用 3 到 5 个合成样本，看百分位排名怎样随样本池变化。A three-step experiment in percentile ranking with fixed raw scores, reproducible in Python.">
+<meta property="og:title" content="Same scores, different winner? · 分数没变，第一名却换了">
+<meta property="og:description" content="Add two rows and see where the lead changes. A hands-on example of percentile ranking with the original Python code.">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172842;--muted:#495c71;--line:#d6dfdf;--a:#1555ca;--c:#af421d;--paper:#f6f7f4}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:880px;margin:auto;padding:0 28px 35px}
+header,nav,.meta,.tail,.controls,.hero,footer,.scoreline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a{color:var(--a);font-weight:650;text-underline-offset:3px}
+button,.action{cursor:pointer;background:white;padding:7px 14px;border:1px solid #b6c2cc;border-radius:8px;color:var(--ink);font:inherit;font-weight:650;text-decoration:none}
+button:hover,.action:hover,nav a:hover{background:#e5ecf5}
+:focus-visible{outline:3px solid #1472e5;outline-offset:4px}
+header{padding:20px 0;border-bottom:1px solid var(--line);font-size:14px}
+.brand{font:700 16px/1.2 ui-monospace,Consolas,monospace;letter-spacing:-.04em;text-decoration:none;color:var(--ink)}
+.brand b{color:var(--a);margin-right:6px}
+.controls{gap:15px}
+.hero{padding:29px 0 22px;gap:24px}
+.eyebrow{font:700 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--a)}
+h1{font-size:clamp(29px,4.8vw,43px);letter-spacing:-.04em;line-height:1.2;margin:7px 0 10px}
+p{margin:0} .sub{color:var(--muted);max-width:64ch}
+.motif{width:118px;flex:none}
+section{border:1px solid var(--line);border-radius:16px;background:white;overflow:hidden}
+nav{gap:4px;padding:5px;background:#e9eeef;font-size:15px;border-bottom:1px solid var(--line);align-items:stretch}
+nav a{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 3px;text-decoration:none;border-radius:11px;color:var(--muted)}
+nav a[aria-current=step]{background:var(--ink);color:white}
+.result{padding:21px 25px 18px}
+h2{font-size:22px;line-height:1.32;letter-spacing:-.02em;margin:0}
+.meta{font-size:14px;margin-bottom:16px}
+.meta button{font-size:13px;flex:none}
+.row{margin:13px 0}
+.scoreline{gap:12px;font:600 14px/1.3 ui-monospace,Consolas,monospace}
+.scoreline strong{font-size:20px;letter-spacing:-.045em;text-align:right;min-width:4.1ch}
+.track{flex:1;min-width:0;height:15px;border-radius:3px;background:#edf0f3;overflow:hidden}
+.bar{height:100%;background:currentColor;border-radius:3px}
+.blue{color:var(--a)}.rust{color:var(--c)}.other{color:#536779}
+.explain{background:#eff4fa;border-radius:9px;padding:13px 16px;margin-top:19px;font-size:15px}
+.why{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:14px;margin-top:10px}
+.why b{display:block;font:700 16px/1.5 ui-monospace,Consolas,monospace}
+details{padding:14px 25px 18px;border-top:1px solid var(--line);font-size:14px}
+summary{font-weight:700;cursor:pointer}
+details p{margin:10px 0;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th,td{padding:7px 4px;border-bottom:1px solid #e3e9ea;text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead{color:var(--muted)}
+.tail{font-size:13px;flex-wrap:wrap;justify-content:flex-start;gap:8px 20px}
+footer{margin:19px 0;padding:0 1px;flex-wrap:wrap;font-size:14px}
+footer p{max-width:50ch}
+.follow{color:white;background:var(--a);border:none;padding:11px 16px}
+.follow:hover{background:#133c8a}
+.small{color:var(--muted);font-size:13px}
+#url{width:100%;padding:6px;border:1px solid #7e8ca1;font:inherit}
+#status{font-size:13px;color:var(--a)}
+:lang(zh-CN) h1{letter-spacing:-.02em}
+@media(max-width:620px){
+ main{padding:0 14px 24px}
+ .motif{display:none}.hero{padding:22px 0 18px} .sub{font-size:15px}
+ header{padding:14px 0}.controls{gap:8px}.controls a{display:none}
+ nav{font-size:13px}.meta{align-items:flex-start}h2{font-size:19px}
+ .result,details{padding:15px 13px}.scoreline{gap:7px;font-size:13px}.scoreline strong{font-size:18px}
+ .why{grid-template-columns:1fr;gap:2px}.why b{display:inline-block;margin-right:7px;font-size:14px}.explain{padding:10px;font-size:14px}
+ table{font-size:12px}th,td{padding:7px 1px}thead{font-size:11px}
+ .meta button{padding:6px 8px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="https://github.com/Serennity007"><b>↗</b>Serennity007</a>
+  <div class="controls"><a href="https://github.com/Serennity007/awesome-stock-quant-skills">GitHub</a><button id="lang" type="button">English</button></div>
+</header>
+<div class="hero"><div>
+  <div class="eyebrow">01 / PERCENTILE RANK</div>
+  <h1 id="title">分数没变，为什么第一名换了？</h1>
+  <p class="sub" id="lead">原来的三行数据保持不变。每次加一个样本，观察 000001 和 000003 的相对位置。</p>
+</div>
+<svg class="motif" aria-hidden="true" viewBox="0 0 120 88" fill="none" stroke-width="4.5">
+  <path d="M9 11H111M9 44H111M9 77H111" stroke="#dae0e4" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <path d="M10 11L60 44L110 66" stroke="#af421d"/><path d="M10 77L60 44L110 22" stroke="#1555ca"/>
+  <g fill="#af421d"><circle cx="10" cy="11" r="6"/><circle cx="110" cy="66" r="6"/></g>
+  <g fill="#1555ca"><circle cx="10" cy="77" r="6"/><circle cx="110" cy="22" r="6"/></g>
+  <circle cx="60" cy="44" r="6" fill="#fff" stroke="#172842"/>
+</svg></div>
+<noscript>请开启 JavaScript 或查看 Python 源码。Enable JavaScript to compare the three pools.</noscript>
+<section>
+<nav aria-label="样本数量 / Pool size"><a id="s3" href="#3">3 个样本</a><a id="s4" href="#4">4 个样本</a><a id="s5" href="#5">5 个样本</a></nav>
+<div class="result">
+  <div class="meta"><h2 id="winner" aria-live="polite"></h2><button id="share" type="button">复制这一步的链接</button></div>
+  <div id="status" role="status"></div><input id="url" aria-label="分享链接 / Share link" readonly hidden>
+  <div id="chart"></div>
+  <div class="explain"><p id="note"></p><div class="why" id="why"></div></div>
+</div>
+<details open>
+  <summary id="calc">查看原始分和计算方法</summary>
+  <p id="rule"></p>
+  <table><thead><tr id="cols"></tr></thead><tbody id="raw"></tbody></table>
+  <p id="scope"></p>
+  <div class="tail">
+    <a id="fixture" href="https://github.com/Serennity007/awesome-stock-quant-skills/tree/a270da8aefbb0123a874f277c980edcc50014c03/examples/ensemble">原始 CSV ↗</a>
+    <a id="code" href="https://github.com/Serennity007/awesome-stock-quant-skills/blob/a270da8aefbb0123a874f277c980edcc50014c03/my-skills/master-ensemble/scripts/ensemble.py">Python 源码 ↗</a>
+    <a id="guide" href="https://github.com/Serennity007/awesome-stock-quant-skills/blob/main/docs/quickstart.md">本地复算 ↗</a>
+  </div>
+</details>
+</section>
+<footer><p id="tip"></p><a class="action follow" id="follow" href="https://github.com/Serennity007">在 GitHub 关注 Serennity007 ↗</a></footer>
+<p class="small" id="footnote"></p>
+</main>
+<script>
+'use strict';
+// The first three rows match the two linked CSVs. Rows 4 and 5 are synthetic extensions.
+const inputs = [[10,30],[20,10],[30,20],[5,23],[8,27]];
+function rankPool(n) {
+  const pool=inputs.slice(0,n);
+  const ranked=pool.map(([q,m],index)=>{
+    const rank=(column,value)=>{
+      const below=pool.filter(row=>row[column]<value).length;
+      const tied=pool.filter(row=>row[column]===value).length;
+      return below+(tied+1)/2;
+    };
+    const a=rank(0,q), b=rank(1,m);
+    const score=(a+b)*50/n;
+    const hits=Number(a/n>=.9)+Number(b/n>=.9);
+    return {id:String(index+1).padStart(6,'0'),q,m,a,b,score,hits};
+  });
+  return ranked.sort((x,y)=>y.score-x.score||y.hits-x.hits||x.id.localeCompare(y.id));
+}
+const el=id=>document.getElementById(id);
+const lang=new URLSearchParams(location.search).get('lang');
+let zh=lang==='zh'||(lang!=='en'&&navigator.language.toLowerCase().startsWith('zh'));
+const tr=(cn,en)=>zh?cn:en;
+const write=(id,cn,en)=>{el(id).textContent=tr(cn,en)};
+const color=id=>id==='000001'?'blue':id==='000003'?'rust':'other';
+const size=()=>['#3','#4','#5'].includes(location.hash)?Number(location.hash[1]):3;
+function render() {
+  const n=size(), rows=rankPool(n);
+  const original=rows.slice().sort((x,y)=>x.id.localeCompare(y.id));
+  const [first,,third]=original;
+  document.documentElement.lang=tr('zh-CN','en');
+  write('lang','English','中文');
+  write('title','分数没变，为什么第一名换了？','Same scores. A different winner?');
+  document.title=el('title').textContent+' · Percentile ranks | Serennity007';
+  write('lead','固定前三个样本的原始分。每次加一个样本，看看 000001 和 000003 的排名如何变化。','Keep the first three rows fixed. Add one row at a time and watch 000001 and 000003 trade places.');
+  for(const k of [3,4,5]) {
+    write('s'+k,k+' 个样本',k+' rows');
+    if(k===n) el('s'+k).setAttribute('aria-current','step');
+    else el('s'+k).removeAttribute('aria-current');
+  }
+  const leaders=rows.filter(row=>row.score===rows[0].score);
+  if(leaders.length===1) write('winner',rows[0].id+' 领先',rows[0].id+' leads');
+  else write('winner','两者并列第一 · 75.0 分','Tied for first at 75.0');
+  write('share','复制这一步的链接','Copy step link');
+  el('status').textContent='';el('url').hidden=true;
+  el('chart').innerHTML=rows.map(r=>`<div class="row ${color(r.id)}"><div class="scoreline">
+    <span>${r.id}</span><div class="track" aria-hidden="true"><div class="bar" style="width:${r.score}%"></div></div>
+    <strong>${r.score.toFixed(1)}</strong></div></div>`).join('');
+  if(n===3) write('note','000003 的质量排在最前，动量高于一个样本。下一步，加入一个质量较低、动量较高的样本。','000003 leads on quality and beats one other row on momentum. Add a fourth row with low quality and high momentum.');
+  if(n===4) write('note','000004 的质量低于 000001，动量高于 000003。两者的弱项都变成 2/4，正好打平。000002 与 000004 也并列。','000004 scores below 000001 on quality and above 000003 on momentum. Both leaders now rank 2/4 on their weaker factor. 000002 and 000004 also tie.');
+  if(n===5) write('note','两位新成员的质量都低于 000001，动量都高于 000003。前者的质量排名从 1/3 升到 3/5，后者的动量排名从 2/3 降到 2/5。','Both new rows rank below 000001 on quality and above 000003 on momentum. The quality rank of 000001 rises from 1/3 to 3/5. The momentum rank of 000003 falls from 2/3 to 2/5.');
+  el('why').innerHTML=[first,third].map(r=>`<div><b class="${color(r.id)}">${r.id}</b>(${r.a}/${n} + ${r.b}/${n}) × 50 = ${r.score.toFixed(1)}</div>`).join('');
+  write('calc','原始分和计算方法','Raw scores and arithmetic');
+  write('rule','质量和动量分别从低到高排，最低为 1，并列取平均名次。每个名次除以样本数，取两项的平均值再乘 100，最后保留一位小数。','Rank quality and momentum separately, lowest first, starting at 1. Average tied ranks. Divide each rank by the row count, average the two fractions and multiply by 100. Round only at the end.');
+  el('cols').innerHTML=tr(['编号','质量','动量','质量排名','动量排名'],['ID','Quality','Momentum','Q rank','M rank']).map(v=>'<th scope="col">'+v+'</th>').join('');
+  el('raw').innerHTML=original.map(r=>`<tr><th class="${color(r.id)}" scope="row">${r.id}</th><td>${r.q}</td><td>${r.m}</td><td>${r.a}/${n}</td><td>${r.b}/${n}</td></tr>`).join('');
+  write('scope','前三行来自仓库里的两个示例 CSV。第四、五行是本页新增的合成数据。表格按编号展示，图中同分样本在本例中按编号排列。','The first three rows are from the two example CSVs. Rows four and five are synthetic additions for this page. The table follows ID order. Ties in this example are displayed by ID.');
+  write('fixture','原始 CSV ↗','Original CSVs ↗');
+  write('code','Python 源码 ↗','Python source ↗');
+  write('guide','复算前三行 ↗','Reproduce the first three ↗');
+  write('tip','比较两次排名，先检查样本是否相同。关注作者，获取后续可以自己复算的实验。','Comparing two rankings? Check which rows changed first. Follow for more experiments you can reproduce.');
+  write('follow','在 GitHub 关注 Serennity007 ↗','Follow Serennity007 on GitHub ↗');
+  write('footnote','仅使用合成数据演示排名算法，分数不代表预期收益。计算在本机完成。','Synthetic ranking example. Scores do not estimate returns. All calculations run in your browser.');
+}
+el('lang').addEventListener('click',()=>{
+  zh=!zh;
+  const u=new URL(location.href);
+  u.searchParams.set('lang',zh?'zh':'en');
+  if(location.protocol==='https:'||location.protocol==='http:') history.replaceState(null,'',u);
+  render();
+});
+window.addEventListener('hashchange',render);
+el('share').addEventListener('click',async()=>{
+  const u=new URL('https://serennity007.github.io/Serennity007-portfolio/rank-lab.html');
+  u.searchParams.set('lang',zh?'zh':'en');
+  u.hash=String(size());
+  try{
+    await navigator.clipboard.writeText(u.href);
+    write('status','链接已复制。','Link copied.');
+  }catch{
+    el('url').value=u.href;el('url').hidden=false;el('url').select();
+    write('status','请复制下方链接。','Copy the link below.');
+  }
+});
+render();
+</script>
+</body>
+</html>
